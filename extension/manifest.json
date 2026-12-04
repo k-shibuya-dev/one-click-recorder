@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "ワンクリック録音",
+  "version": "1.0",
+  "description": "クリックで録音開始、もう一度クリックで停止。録音はこのパソコンの中にだけ保存し、外部には送りません。",
+  "minimum_chrome_version": "116",
+  "permissions": ["offscreen", "downloads", "storage"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "クリックで録音開始" },
+  "options_page": "setup.html",
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+R", "mac": "Alt+Shift+R" },
+      "description": "録音の開始／停止"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'none'; form-action 'none'"
+  }
+}

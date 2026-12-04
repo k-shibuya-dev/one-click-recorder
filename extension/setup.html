@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ワンクリック録音の設定</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Meiryo", sans-serif; color: #202124; background: #f6f7f9; margin: 0; }
+  main { max-width: 640px; margin: 40px auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 20px; }
+  .notice { background: #fff4e5; border: 1px solid #f5c26b; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; display: none; }
+  .card { background: #fff; border: 1px solid #e3e5e8; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 16px; margin: 0 0 8px; }
+  .status { margin: 8px 0 12px; font-size: 14px; }
+  .ok { color: #188038; }
+  input:focus { outline: 2px solid #1a73e8; } .ng { color: #c5221f; } .muted { color: #5f6368; font-size: 13px; }
+  button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 6px; border: 1px solid #c4c7cc; background: #fff; cursor: pointer; margin-right: 8px; }
+  button.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  button[hidden] { display: none; }
+  ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ワンクリック録音の設定</h1>
+  <div class="notice" id="notice"></div>
+
+  <section class="card">
+    <h2>1. マイクの使用を許可する</h2>
+    <div class="status" id="micStatus">確認中…</div>
+    <button class="primary" id="micBtn">マイクを許可する</button>
+  </section>
+
+  <section class="card">
+    <h2>2. 保存先のフォルダ名を決める</h2>
+    <p class="muted">録音は Chrome の「ダウンロード」フォルダの中の、このフォルダに保存されます（なければ自動で作られます）。「仕事/録音」のように / で区切ると、さらに中のフォルダになります。</p>
+    <div>ダウンロード / <input id="folder" type="text" placeholder="ボイスメモ" style="font:inherit;font-size:14px;padding:6px 8px;width:240px;border:1px solid #c4c7cc;border-radius:6px;"> <button class="primary" id="saveBtn">保存</button></div>
+    <div class="status" id="folderStatus"></div>
+  </section>
+
+  <section class="card">
+    <h2>使い方</h2>
+    <ul>
+      <li>ツールバーのマイクを押すと録音開始（赤くなり「REC」が付きます）。もう一度押すと停止して保存します。</li>
+      <li>キーボードでは Alt+Shift+R（Mac は Option+Shift+R）で同じ操作ができます。</li>
+      <li>録音中に Chrome を終了すると、録音もそこで止まり保存されません。</li>
+      <li>録音はこのパソコンの中にだけ保存されます。この拡張には外部と通信する権限がありません。</li>
+    </ul>
+  </section>
+</main>
+<script src="setup.js"></script>
+</body>
+</html>
