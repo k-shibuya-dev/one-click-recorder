@@ -85,7 +85,14 @@ async function start() {
     reasons: ["USER_MEDIA"],
     justification: "マイクの音声を録音するため",
   });
-  const res = await toOffscreen("start");
+  let res;
+  try {
+    res = await toOffscreen("start");
+  } catch (e) {
+    // 裏ページを残すと、次のクリックが stop() に入って復帰できなくなる
+    await chrome.offscreen.closeDocument();
+    throw e;
+  }
   if (!res?.ok) {
     await chrome.offscreen.closeDocument();
     await ui("err", res?.error || "録音を開始できませんでした");
@@ -98,6 +105,12 @@ async function start() {
 async function stop() {
   await ui("busy");
   const res = await toOffscreen("stop");
+  if (res?.notRecording) {
+    // 録音も未保存データも無い裏ページだけが残っている → 片付けて最初の状態に戻す
+    await chrome.offscreen.closeDocument();
+    await ui("idle");
+    return;
+  }
   if (!res?.ok) {
     // 録音データを失わないよう、裏ページは閉じずに残す（もう一度押すと再試行）
     await ui("err", res?.error || "停止できませんでした。もう一度押してください");
@@ -132,3 +145,8 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === "install") openSetup("welcome");
 });
 chrome.runtime.onStartup.addListener(() => ui("idle"));
+
+// 拡張を無効→有効に戻したとき等、onInstalled/onStartup が来ない場合もアイコンを実際の状態に合わせる
+hasOffscreen().then((rec) => {
+  if (!busy) ui(rec ? "rec" : "idle"); // クリック処理中なら、そちらの表示を優先
+});

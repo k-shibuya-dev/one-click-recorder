@@ -18,7 +18,8 @@ async function start() {
   } catch (e) {
     return { ok: false, needMic: true, error: `マイクを使えません（${e.name}）` };
   }
-  const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
+  // m4a(AAC) を優先：webm は再生時間・シーク情報を持たないため。使えない Chrome では webm
+  const mime = ["audio/mp4;codecs=mp4a.40.2", "audio/webm;codecs=opus"].find((t) => MediaRecorder.isTypeSupported(t)) || "";
   recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
   chunks = [];
   recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
@@ -27,23 +28,29 @@ async function start() {
   return { ok: true };
 }
 
-function fileName(d) {
+function fileName(d, type) {
   const p = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.webm`;
+  const ext = type.startsWith("audio/mp4") ? "m4a" : "webm";
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`;
 }
 
 async function stop() {
   if (recorder) {
-    await new Promise((resolve) => {
-      recorder.onstop = resolve;
-      recorder.stop();
-    });
+    // マイクが抜けた等でトラックが終わると、recorder は自分で inactive になり onstop も発火済み。
+    // そこで stop() を待つと永久に返らないので、inactive ならそのまま保存へ進む
+    if (recorder.state !== "inactive") {
+      await new Promise((resolve) => {
+        recorder.onstop = resolve;
+        recorder.stop();
+      });
+    }
     stream.getTracks().forEach((t) => t.stop());
-    pending = { blob: new Blob(chunks, { type: "audio/webm" }), name: fileName(startedAt) };
+    const type = recorder.mimeType || "audio/webm";
+    pending = { blob: new Blob(chunks, { type }), name: fileName(startedAt, type) };
     recorder = null;
     stream = null;
     chunks = [];
   }
-  if (!pending) return { ok: false, error: "録音していません" };
+  if (!pending) return { ok: false, notRecording: true, error: "録音していません" };
   return { ok: true, blobUrl: URL.createObjectURL(pending.blob), name: pending.name };
 }
